@@ -1,0 +1,296 @@
+<fieldset class="gestion">
+
+  <legend>Gestión Préstamos:</legend>
+
+  <div class="barra-superior">
+    <div class="filtros filtros-prestamo">
+
+      <div class="campo">
+        <label for="fechaInicio">Fecha Inicio:</label>
+        <input type="date" id="fechaInicio" [(ngModel)]="fechaInicio" (change)="cargar()">
+      </div>
+
+      <div class="campo">
+        <label for="fechaFin">Fecha Fin:</label>
+        <input type="date" id="fechaFin" [(ngModel)]="fechaFin" (change)="cargar()">
+      </div>
+
+      <div class="campo">
+        <label for="filtroEstudiante">Estudiante:</label>
+        <input
+          type="text"
+          id="filtroEstudiante"
+          placeholder="Nombre o apellido"
+          [(ngModel)]="filtroEstudiante"
+          (keyup.enter)="cargar()">
+      </div>
+
+      <div class="estados">
+        <label>
+          <input type="radio" name="estadoPrestamo" [value]="1" [ngModel]="estado" (ngModelChange)="estado = $event; cargar()">
+          Activos
+        </label>
+        <label>
+          <input type="radio" name="estadoPrestamo" [value]="0" [ngModel]="estado" (ngModelChange)="estado = $event; cargar()">
+          Bajas
+        </label>
+        <label>
+          <input type="radio" name="estadoPrestamo" [value]="-1" [ngModel]="estado" (ngModelChange)="estado = $event; cargar()">
+          Todos
+        </label>
+      </div>
+
+    </div>
+
+    <button type="button" class="btn-nuevo" (click)="abrirNuevo()">
+      <span class="mas">+</span>
+      Nuevo Préstamo
+    </button>
+  </div>
+
+  
+  <div class="tabla-caja">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-sel">#</th>
+          <th>CodPres.</th>
+          <th>Fecha</th>
+          <th>Estudiante</th>
+          <th>F. Inicio</th>
+          <th>F. Fin</th>
+          <th>Tipo Pres.</th>
+          <th>Estado</th>
+          <th>B</th>
+          <th>V</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of prestamosPagina; track p.codp) {
+          <tr [class.fila-elegida]="prestamoSeleccionado?.codp === p.codp">
+            <td class="sel">
+              <input
+                type="radio"
+                name="prestamoSeleccionado"
+                [checked]="prestamoSeleccionado?.codp === p.codp"
+                (change)="seleccionar(p)">
+            </td>
+            <td>{{ p.codp }}</td>
+            <td>{{ fechaCorta(p.fecha) }}</td>
+            <td class="nombre">{{ p.estudiante }}</td>
+            <td>{{ fechaCorta(p.fini) }}</td>
+            <td>{{ fechaCorta(p.ffin) }}</td>
+            <td>{{ tipoTexto(p.tipopres) }}</td>
+
+            <td class="columna-estado">
+              @if (p.estado === 1) {
+                <img class="icono-estado activo" src="gestionUser/hand.svg" alt="Activo" title="Activo">
+              } @else {
+                <img class="icono-estado inactivo" src="gestionUser/hand-down.svg" alt="Baja" title="Baja">
+              }
+            </td>
+
+            <td class="acciones">
+              @if (p.estado === 1) {
+                <button type="button" class="btn-accion btn-eliminar" title="Eliminar préstamo" (click)="pedirBaja(p)">
+                  <img src="gestionUser/trash.svg" alt="Eliminar">
+                </button>
+              }
+            </td>
+
+            <td class="acciones">
+              <button type="button" class="btn-accion btn-ver" title="Ver comprobante" (click)="imprimir(p)">
+                🖨️
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="10">No hay préstamos para mostrar.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="paginacion">
+    <button type="button" (click)="irPagina(paginaActual - 1)" [disabled]="paginaActual <= 1">&lt;&lt;</button>
+    @for (n of paginas; track n) {
+      <button type="button" (click)="irPagina(n)" [class.activa]="n === paginaActual">{{ n }}</button>
+    }
+    <button type="button" (click)="irPagina(paginaActual + 1)" [disabled]="paginaActual >= paginas.length">&gt;&gt;</button>
+  </div>
+
+  
+  <h2 class="titulo-detalle">DETALLE DE PRÉSTAMO:</h2>
+
+  <div class="tabla-caja tabla-detalle">
+    <table>
+      <thead>
+        <tr>
+          <th>Cod. Inv.</th>
+          <th>Título Ejemplar</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of detalle; track d.codinv) {
+          <tr>
+            <td>{{ d.codinv }}</td>
+            <td class="nombre">{{ d.titulo }}</td>
+            <td>
+              @if (d.estado === 1) {
+                <span class="etiqueta-prestado">📕 Prestado</span>
+              } @else {
+                <span class="etiqueta-libre">✅ Devuelto</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3">
+              {{ prestamoSeleccionado ? 'El préstamo no tiene ejemplares.' : 'Seleccione un préstamo.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+</fieldset>
+
+
+@if (mostrarModal) {
+  <div class="fondo">
+    <div class="ventana ventana-prestamo">
+
+      <div class="modal-titulo">
+        <h3>Nuevo Préstamo</h3>
+      </div>
+
+      <div class="modal-contenido">
+
+        <div class="form-prestamo">
+
+          <div class="campo-form">
+            <label for="fechaPres">Fecha:</label>
+            <input type="date" id="fechaPres" [(ngModel)]="form.fecha">
+          </div>
+
+          <div class="campo-form">
+            <label for="finiPres">Fecha Inicio:</label>
+            <input type="date" id="finiPres" [(ngModel)]="form.fini" (ngModelChange)="cambiarFechaInicio($event)">
+          </div>
+
+          <div class="campo-form">
+            <label for="ffinPres">Fecha Fin:</label>
+            <input type="date" id="ffinPres" [(ngModel)]="form.ffin">
+          </div>
+
+          <div class="campo-form">
+            <span class="etiqueta">Tipo Préstamo:</span>
+            <div class="tipos-opciones">
+              <label>
+                <input type="radio" name="tipoPres" [value]="2" [ngModel]="form.tipopres" (ngModelChange)="cambiarTipoPrestamo($event)">
+                En Sala
+              </label>
+              <label>
+                <input type="radio" name="tipoPres" [value]="1" [ngModel]="form.tipopres" (ngModelChange)="cambiarTipoPrestamo($event)">
+                Domicilio
+              </label>
+            </div>
+          </div>
+
+          <div class="campo-form completo">
+            <label for="estudiantePres">Estudiante:</label>
+            <select id="estudiantePres" [(ngModel)]="form.ci">
+              <option value="">Seleccionar Estudiante ..</option>
+              @for (e of estudiantes; track e.ci) {
+                <option [value]="e.ci">{{ e.nombre }} (CI: {{ e.ci }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="campo-form completo">
+            <table class="tabla-autores">
+              <thead>
+                <tr>
+                  <th class="col-mini">#</th>
+                  <th>Cod. Inv. — Título Ejemplar</th>
+                  <th class="col-mini">
+                    <button type="button" class="btn-mini" title="Agregar ejemplar" (click)="agregarFila()">+</button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (fila of filasEj; track $index; let i = $index) {
+                  <tr>
+                    <td class="col-mini">{{ i + 1 }}</td>
+                    <td>
+                      <select [(ngModel)]="filasEj[i]">
+                        <option [ngValue]="null">Seleccione un ejemplar libre ..</option>
+                        @for (l of opcionesFila(i); track l.codinv) {
+                          <option [ngValue]="l.codinv">{{ l.codinv }} — {{ l.titulo }}</option>
+                        }
+                      </select>
+                    </td>
+                    <td class="col-mini">
+                      <button type="button" class="btn-mini btn-quitar" title="Quitar ejemplar" (click)="quitarFila(i)">✕</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+
+        @if (errorForm) {
+          <p class="error-form">{{ errorForm }}</p>
+        }
+
+      </div>
+
+      <div class="botones">
+        <button type="button" class="btn-conectar" (click)="pedirGuardar()">Guardar</button>
+        <button type="button" class="btn-conectar" (click)="cerrarModal()">Cancelar</button>
+      </div>
+
+    </div>
+  </div>
+}
+
+
+@if (mostrarConfirmar) {
+  <div class="fondo">
+    <div class="ventana ventana-confirmar">
+
+      <div class="modal-contenido">
+        <p class="pregunta">{{ mensajeConfirmar }}</p>
+      </div>
+
+      <div class="botones">
+        <button type="button" class="btn-conectar" (click)="aceptar()">Aceptar</button>
+        <button type="button" class="btn-conectar" (click)="cancelar()">Cancelar</button>
+      </div>
+
+    </div>
+  </div>
+}
+
+
+@if (aviso) {
+  <div class="fondo">
+    <div class="ventana ventana-confirmar">
+
+      <div class="modal-contenido">
+        <p class="pregunta">{{ aviso }}</p>
+      </div>
+
+      <div class="botones">
+        <button type="button" class="btn-conectar" (click)="cerrarAviso()">Aceptar</button>
+      </div>
+
+    </div>
+  </div>
+}

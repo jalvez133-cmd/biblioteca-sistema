@@ -1,0 +1,42 @@
+<section class="calendario">
+  <header class="calendario-cabecera">
+    <div>
+      <h1>Calendario</h1>
+      <p>Consulta y selecciona una fecha</p>
+    </div>
+    <div class="controles-mes">
+      <button type="button" class="boton-mes" aria-label="Mes anterior" (click)="cambiarMes(-1)">‹</button>
+      <h2>{{ tituloMes }}</h2>
+      <button type="button" class="boton-mes" aria-label="Mes siguiente" (click)="cambiarMes(1)">›</button>
+      <button type="button" class="boton-hoy" (click)="irAHoy()">Hoy</button>
+    </div>
+  </header>
+
+  <div class="dias-semana">
+    @for (dia of diasSemana; track dia) {
+      <div>{{ dia }}</div>
+    }
+  </div>
+
+  <div class="rejilla-calendario">
+    @for (dia of diasDelCalendario; track dia.toISOString()) {
+      <button
+        type="button"
+        class="celda-dia"
+        [class.otro-mes]="!esMesVisible(dia)"
+        [class.dia-hoy]="esHoy(dia)"
+        [class.dia-seleccionado]="esSeleccionado(dia)"
+        [attr.aria-label]="dia.toLocaleDateString('es-BO')"
+        [attr.aria-pressed]="esSeleccionado(dia)"
+        (click)="seleccionarDia(dia)">
+        <span>{{ dia.getDate() }}</span>
+      </button>
+    }
+  </div>
+
+  <footer class="pie-calendario">
+    <span class="marca-hoy"></span>
+    <span>Hoy</span>
+    <span class="fecha-elegida">Fecha seleccionada: {{ fechaSeleccionadaTexto }}</span>
+  </footer>
+</section>

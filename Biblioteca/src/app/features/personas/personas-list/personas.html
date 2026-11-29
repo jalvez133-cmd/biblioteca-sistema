@@ -1,0 +1,333 @@
+
+<fieldset class="gestion">
+
+  <legend>Gestión Personas:</legend>
+
+  <div class="barra-superior">
+
+    <div class="filtros">
+
+      <div class="campo">
+        <label for="filtroPersona">Filtro:</label>
+        <input
+          type="text"
+          id="filtroPersona"
+          [(ngModel)]="filtro"
+          (keyup.enter)="filtrar()"
+          placeholder="Buscar persona">
+      </div>
+
+      <div class="estados">
+        <label>
+          <input
+            type="radio"
+            name="estadoPersona"
+            [value]="1"
+            [(ngModel)]="estado"
+            (change)="filtrar()">
+          Activos
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="estadoPersona"
+            [value]="0"
+            [(ngModel)]="estado"
+            (change)="filtrar()">
+          Bajas
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="estadoPersona"
+            [value]="-1"
+            [(ngModel)]="estado"
+            (change)="filtrar()">
+          Todos
+        </label>
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-nuevo"
+      (click)="abrirNueva()">
+      <span class="mas">+</span>
+      Nueva Persona
+    </button>
+
+  </div>
+
+  <div class="tabla-caja">
+
+    @if (cargando) {
+      <p class="mensaje">Cargando personas...</p>
+    } @else {
+
+      <table>
+        <thead>
+          <tr>
+            <th>CODPER</th>
+            <th>Nombre</th>
+            <th>Apellido Paterno</th>
+            <th>Apellido Materno</th>
+            <th>Género</th>
+            <th>Tipo</th>
+            <th>Estado</th>
+            <th>M</th>
+            <th>B</th>
+            <th>H</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (persona of personasPagina; track persona.codper) {
+            <tr>
+              <td>{{ persona.codper }}</td>
+              <td class="nombre">{{ persona.nombre }}</td>
+              <td>{{ persona.ap }}</td>
+              <td>{{ persona.am || '-' }}</td>
+              <td>{{ persona.genero }}</td>
+              <td>{{ persona.tipoper }}</td>
+
+              <td class="columna-estado">
+                @if (persona.estado === 1) {
+                  <img
+                    class="icono-estado activo"
+                    src="gestionUser/hand.svg"
+                    alt="Activo"
+                    title="Activo">
+                } @else {
+                  <img
+                    class="icono-estado inactivo"
+                    src="gestionUser/hand-down.svg"
+                    alt="Baja"
+                    title="Baja">
+                }
+              </td>
+
+              <td class="acciones">
+                <button
+                  type="button"
+                  class="btn-accion btn-editar"
+                  title="Modificar"
+                  (click)="abrirEditar(persona)">
+                  <img src="gestionUser/pencil.svg" alt="Modificar">
+                </button>
+              </td>
+
+              <td class="acciones">
+                @if (persona.estado === 1) {
+                  <button
+                    type="button"
+                    class="btn-accion btn-eliminar"
+                    title="Dar de baja"
+                    (click)="darDeBaja(persona)">
+                    <img src="gestionUser/trash.svg" alt="Dar de baja">
+                  </button>
+                }
+              </td>
+
+              <td class="acciones">
+                @if (persona.estado === 0) {
+                  <button
+                    type="button"
+                    class="btn-accion btn-habilitar"
+                    title="Habilitar"
+                    (click)="habilitar(persona)">
+                    <img src="gestionUser/arrow.svg" alt="Habilitar">
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="10">
+                No hay personas para mostrar.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+    }
+
+  </div>
+
+  <div class="paginacion">
+
+    <button
+      type="button"
+      (click)="irPagina(paginaActual - 1)"
+      [disabled]="paginaActual <= 1">
+      &lt;&lt;
+    </button>
+
+    @for (p of paginas; track p) {
+      <button
+        type="button"
+        (click)="irPagina(p)"
+        [class.activa]="p === paginaActual">
+        {{ p }}
+      </button>
+    }
+
+    <button
+      type="button"
+      (click)="irPagina(paginaActual + 1)"
+      [disabled]="paginaActual >= totalPaginas">
+      &gt;&gt;
+    </button>
+
+  </div>
+
+</fieldset>
+
+@if (mostrarModal) {
+  <div class="fondo">
+    <div class="ventana">
+
+      <div class="modal-titulo">
+        <h3>{{ esNueva ? 'Adicionar Persona' : 'Modificar Persona' }}</h3>
+      </div>
+
+      <div class="modal-contenido">
+
+        @if (mensajeError) {
+          <p class="mensaje-error">{{ mensajeError }}</p>
+        }
+
+        <div class="fila-area">
+          <label for="nombrePersona">Nombre:</label>
+          <input
+            type="text"
+            id="nombrePersona"
+            maxlength="60"
+            [(ngModel)]="personaEditar.nombre"
+            placeholder="Ingrese el nombre">
+        </div>
+
+        <div class="fila-area">
+          <label for="apPersona">Apellido paterno:</label>
+          <input
+            type="text"
+            id="apPersona"
+            maxlength="40"
+            [(ngModel)]="personaEditar.ap"
+            placeholder="Ingrese el apellido paterno">
+        </div>
+
+        <div class="fila-area">
+          <label for="amPersona">Apellido materno:</label>
+          <input
+            type="text"
+            id="amPersona"
+            maxlength="40"
+            [(ngModel)]="personaEditar.am"
+            placeholder="Ingrese el apellido materno">
+        </div>
+
+        <div class="fila-area">
+          <label for="cedulaPersona">Cédula:</label>
+          <input
+            type="text"
+            id="cedulaPersona"
+            [(ngModel)]="personaEditar.cedula"
+            (input)="soloNumerosCedula($event)"
+            maxlength="10"
+            inputmode="numeric"
+            placeholder="Ingrese la cédula">
+        </div>
+
+        <div class="fila-area">
+          <label for="generoPersona">Género:</label>
+          <select
+            id="generoPersona"
+            [(ngModel)]="personaEditar.genero">
+            <option value="">Seleccione género</option>
+            <option value="F">Femenino</option>
+            <option value="M">Masculino</option>
+          </select>
+        </div>
+
+        <div class="fila-area">
+          <label for="tipoPersona">Tipo de persona:</label>
+          <select
+            id="tipoPersona"
+            [(ngModel)]="personaEditar.tipoper">
+            <option value="">Seleccione tipo</option>
+            <option value="A">Administrativo</option>
+            <option value="P">Público</option>
+          </select>
+        </div>
+
+        <div class="fila-area">
+          <label for="fotoPersona">Foto:</label>
+          <input
+            type="text"
+            id="fotoPersona" maxlength="40"
+            [(ngModel)]="personaEditar.foto"
+            placeholder="Nombre de la foto">
+        </div>
+
+        <div class="fila-area fila-telefonos">
+          <label for="telefonosPersona">Teléfonos:</label>
+          <textarea
+            id="telefonosPersona"
+            [(ngModel)]="telefonosTexto"
+            rows="3"
+            placeholder="Ingrese un teléfono por línea"></textarea>
+        </div>
+
+      </div>
+
+      <div class="botones">
+               <button
+          type="button"
+          class="btn-conectar"
+          (click)="pedirGuardar()">
+          {{ esNueva ? 'Guardar' : 'Modificar' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="cerrarModal()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+@if (mostrarConfirmar) {
+  <div class="fondo fondo-confirmar">
+    <div class="ventana ventana-confirmar">
+
+      <div class="modal-contenido">
+        <p class="pregunta">{{ mensajeConfirmar }}</p>
+      </div>
+
+      <div class="botones">
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="aceptarConfirmacion()">
+          Aceptar
+        </button>
+
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+

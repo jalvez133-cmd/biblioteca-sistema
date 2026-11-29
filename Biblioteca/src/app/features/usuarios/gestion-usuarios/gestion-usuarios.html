@@ -1,0 +1,705 @@
+
+<fieldset class="gestion">
+
+  <legend>Gestión Usuarios:</legend>
+
+  
+  <div class="barra-superior">
+
+    <div class="filtros">
+
+      <div class="campo">
+        <label for="filtro">Filtro:</label>
+        <input
+          type="text"
+          id="filtro"
+          (keyup.enter)="buscar($any($event.target).value)">
+      </div>
+
+      <div class="campo">
+        <label for="tipoPersonalFiltro">Tipo personal:</label>
+        <select id="tipoPersonalFiltro" [value]="tipoFiltro" (change)="cambiarTipo($any($event.target).value)">
+          <option value="">Todos</option>
+          <option value="A">Administrativos</option>
+          <option value="P">P&uacute;blico</option>
+        </select>
+      </div>
+      <div class="estados">
+        <label>
+          <input
+            type="radio"
+            name="estado"
+            checked
+            (change)="cambiarEstado('activos')">
+          Activos
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="estado"
+            (change)="cambiarEstado('bajas')">
+          Bajas
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="estado"
+            (change)="cambiarEstado('todos')">
+          Todos
+        </label>
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-nuevo"
+      data-bs-toggle="modal"
+      data-bs-target="#modalPersona">
+
+      <span class="mas">
+        <img src="gestionUser/person-add.svg" alt="Agregar">
+      </span>
+
+      Nuevo Usuario
+    </button>
+
+  </div>
+  <div class="tabla-caja">
+
+    <table>
+      <thead>
+        <tr>
+          <th>Foto</th>
+          <th>Nombre del Usuario</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+          <th>V</th>
+          <th>K</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (p of listaPagina; track p.codper) {
+          <tr>
+
+            <td>
+              <img
+                class="foto-mini"
+                [src]="p.foto ? perfilService.urlFoto(p.foto) : 'circle.png'"
+                alt="Foto">
+            </td>
+
+            <td class="nombre">
+              {{ p.ap }} {{ p.am }} {{ p.nombre }}
+            </td>
+
+            <td class="columna-estado">
+              @if (p.estado === 1) {
+                <img
+                  class="icono-estado activo"
+                  src="gestionUser/hand.svg"
+                  alt="Activo"
+                  title="Activo">
+              } @else {
+                <img
+                  class="icono-estado inactivo"
+                  src="gestionUser/hand-down.svg"
+                  alt="Baja"
+                  title="Baja">
+              }
+            </td>
+
+            <td class="acciones">
+              <button
+                type="button"
+                class="btn-accion btn-editar"
+                title="Modificar"
+                (click)="abrirModificar(p)" [disabled]="p.estado === 0">
+                <img src="gestionUser/pencil.svg" alt="Modificar">
+              </button>
+            </td>
+
+            <td class="acciones">
+              <button
+                type="button"
+                class="btn-accion btn-eliminar"
+                title="Dar de baja"
+                (click)="abrirEliminar(p)" [disabled]="p.estado === 0">
+                <img src="gestionUser/trash.svg" alt="Dar de baja">
+              </button>
+            </td>
+
+            <td class="acciones">
+              <button
+                type="button"
+                class="btn-accion btn-habilitar"
+                title="Habilitar"
+                (click)="abrirHabilitar(p)" [disabled]="p.estado === 1">
+                <img src="gestionUser/arrow.svg" alt="Habilitar">
+              </button>
+            </td>
+
+            <td class="acciones">
+              <button
+                type="button"
+                class="btn-accion btn-imprimir"
+                title="Visualizar / Imprimir" (click)="abrirVisualizar(p)">
+                <img src="gestionUser/printer.svg" alt="Imprimir">
+              </button>
+            </td>
+
+            <td class="acciones">
+              <button
+                type="button"
+                class="btn-accion btn-clave"
+                [title]="conUsuario().has(p.codper) ? 'Modificar acceso' : 'Asignar acceso'"
+                (click)="abrirAcceso(p)" [disabled]="p.estado === 0">
+                <img [src]="conUsuario().has(p.codper) ? 'gestionUser/lock.svg' : 'gestionUser/person-add.svg'" [alt]="conUsuario().has(p.codper) ? 'Modificar acceso' : 'Asignar acceso'">
+              </button>
+            </td>
+
+          </tr>
+        }
+      </tbody>
+    </table>
+
+  </div>
+  <div class="paginacion">
+
+    <a (click)="irAPagina(paginaActual - 1)">&lt;&lt;</a>
+
+    @for (n of paginas; track n) {
+      <a
+        (click)="irAPagina(n)"
+        [class.activa]="n === paginaActual">
+        {{ n }}
+      </a>
+    }
+
+    <a (click)="irAPagina(paginaActual + 1)">&gt;&gt;</a>
+
+  </div>
+
+</fieldset>
+
+
+
+
+<div class="modal fade" id="modalPersona" tabindex="-1" aria-hidden="true">
+
+  <div class="modal-dialog modal-dialog-centered modal-login modal-persona">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Adicionar Nuevo Usuario</h5>
+      </div>
+
+      <div class="modal-body" [formGroup]="personaForm">
+
+        <div class="fila-persona">
+          <label for="cedula">Cédula:</label>
+          <input type="text" id="cedula" formControlName="cedula" maxlength="10" inputmode="numeric">
+        </div>
+
+        <div class="fila-persona">
+          <label for="nombrePer">Nombre:</label>
+          <input type="text" id="nombrePer" formControlName="nombre" maxlength="60">
+        </div>
+
+        <div class="fila-persona">
+          <label for="apPaterno">Ap. Paterno:</label>
+          <input type="text" id="apPaterno" formControlName="ap" maxlength="40">
+        </div>
+
+        <div class="fila-persona">
+          <label for="apMaterno">Ap. Materno:</label>
+          <input type="text" id="apMaterno" formControlName="am" maxlength="40">
+        </div>
+
+        <div class="fila-persona">
+          <label>Género:</label>
+
+          <div class="opciones-genero">
+            <label>
+              <input
+                type="radio"
+                name="genero"
+                formControlName="genero"
+                value="M">
+              Masculino
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="genero"
+                formControlName="genero"
+                value="F">
+              Femenino
+            </label>
+          </div>
+        </div>
+
+        <div class="fila-persona">
+          <label for="tipoPer">Tipo Personal:</label>
+
+          <select id="tipoPer" formControlName="tipoper">
+            <option value="" disabled>Seleccione una opción</option>
+            <option value="A">Administrativo</option>
+            <option value="P">P&uacute;blico</option>
+          </select>
+        </div>
+
+        
+        <div class="fila-persona">
+          <label for="fotoPer">Foto:</label>
+
+          <input
+            type="text"
+            id="fotoPer"
+            [value]="nombreFoto()"
+            readonly>
+
+          <input
+            type="file"
+            #selectorFotoNueva
+            accept="image/*"
+            hidden
+            (change)="elegirFoto($any($event.target).files)">
+
+          <button
+            type="button"
+            class="btn-browse"
+            (click)="selectorFotoNueva.click()">
+            Browse
+          </button>
+        </div>
+
+        
+        <div class="caja-telefonos">
+
+          <div class="cabecera-tel">Número Telefónico</div>
+
+          <button
+            type="button"
+            class="btn-mas"
+            (click)="agregarTelefono()">
+            +
+          </button>
+
+          @for (tel of telefonos(); track $index) {
+            <div class="fila-persona">
+
+              <label [for]="'telefono' + $index">
+                Teléfono {{ $index + 1 }}:
+              </label>
+
+              <input
+                type="text"
+                [id]="'telefono' + $index"
+                [value]="tel"
+                maxlength="20" (input)="cambiarTelefono($index, $any($event.target).value)">
+
+              <button
+                type="button"
+                (click)="quitarTelefono($index)">
+                -
+              </button>
+
+            </div>
+          }
+
+        </div>
+
+        @if (errorPersona()) {
+          <p class="error">{{ errorPersona() }}</p>
+        }
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="guardarPersona()">
+          Guardar
+        </button>
+
+        <button
+          type="button"
+          class="btn-conectar"
+          data-bs-dismiss="modal"
+          (click)="limpiarPersona()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+
+
+<div class="modal fade" id="modalModificar" tabindex="-1" aria-hidden="true">
+
+  <div class="modal-dialog modal-dialog-centered modal-login modal-persona">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Modificar Datos del Usuario</h5>
+      </div>
+
+      <div class="modal-body" [formGroup]="personaForm">
+
+        <div class="fila-persona">
+          <label for="modCedula">Cédula:</label>
+          <input type="text" id="modCedula" formControlName="cedula" maxlength="10" inputmode="numeric">
+        </div>
+
+        <div class="fila-persona">
+          <label for="modNombre">Nombre:</label>
+          <input type="text" id="modNombre" formControlName="nombre" maxlength="60">
+        </div>
+
+        <div class="fila-persona">
+          <label for="modAp">Ap. Paterno:</label>
+          <input type="text" id="modAp" formControlName="ap" maxlength="40">
+        </div>
+
+        <div class="fila-persona">
+          <label for="modAm">Ap. Materno:</label>
+          <input type="text" id="modAm" formControlName="am" maxlength="40">
+        </div>
+
+        <div class="fila-persona">
+          <label>Género:</label>
+
+          <div class="opciones-genero">
+            <label>
+              <input type="radio" formControlName="genero" value="M">
+              Masculino
+            </label>
+
+            <label>
+              <input type="radio" formControlName="genero" value="F">
+              Femenino
+            </label>
+          </div>
+        </div>
+
+        <div class="fila-persona">
+          <label for="modTipoper">Tipo Personal:</label>
+
+          <select id="modTipoper" formControlName="tipoper">
+            <option value="" disabled>Seleccione una opción</option>
+            <option value="A">Administrativo</option>
+            <option value="P">P&uacute;blico</option>
+          </select>
+        </div>
+
+        
+        <div class="fila-persona">
+          <label for="modFoto">Foto:</label>
+
+          <input
+            type="text"
+            id="modFoto"
+            [value]="nombreFoto()"
+            readonly>
+
+          <input
+            type="file"
+            #selectorFotoMod
+            accept="image/*"
+            hidden
+            (change)="elegirFoto($any($event.target).files)">
+
+          <button
+            type="button"
+            class="btn-browse"
+            (click)="selectorFotoMod.click()">
+            Browse
+          </button>
+        </div>
+        <div class="caja-telefonos">
+
+          <div class="cabecera-tel">Número Telefónico</div>
+
+          <button
+            type="button"
+            class="btn-mas"
+            (click)="agregarTelefono()">
+            +
+          </button>
+
+          @for (tel of telefonos(); track $index) {
+            <div class="fila-persona">
+
+              <label [for]="'modTel' + $index">
+                Teléfono {{ $index + 1 }}:
+              </label>
+
+              <input
+                type="text"
+                [id]="'modTel' + $index"
+                [value]="tel"
+                maxlength="20" (input)="cambiarTelefono($index, $any($event.target).value)">
+
+              <button
+                type="button"
+                (click)="quitarTelefono($index)">
+                -
+              </button>
+
+            </div>
+          }
+
+        </div>
+
+        @if (errorPersona()) {
+          <p class="error">{{ errorPersona() }}</p>
+        }
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="guardarModificacion()">
+          Modificar
+        </button>
+
+        <button
+          type="button"
+          class="btn-conectar"
+          data-bs-dismiss="modal"
+          (click)="limpiarPersona()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+
+<div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+
+  <div class="modal-dialog modal-dialog-centered modal-login modal-confirmar">
+    <div class="modal-content">
+
+      <div class="modal-body">
+        <p class="pregunta">
+          ¿Está seguro de dar de baja al usuario?
+        </p>
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="cambiarEstadoPersona(0, 'modalEliminar')">
+          Aceptar
+        </button>
+
+        <button
+          type="button"
+          class="btn-conectar"
+          data-bs-dismiss="modal">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+
+
+<div class="modal fade" id="modalHabilitar" tabindex="-1" aria-hidden="true">
+
+  <div class="modal-dialog modal-dialog-centered modal-login modal-confirmar">
+    <div class="modal-content">
+
+      <div class="modal-body">
+        <p class="pregunta">
+          ¿Está seguro de habilitar al usuario?
+        </p>
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="cambiarEstadoPersona(1, 'modalHabilitar')">
+          Aceptar
+        </button>
+
+        <button
+          type="button"
+          class="btn-conectar"
+          data-bs-dismiss="modal">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+
+
+<div class="modal fade" id="modalAcceso" tabindex="-1" aria-hidden="true">
+
+  <div class="modal-dialog modal-dialog-centered modal-login modal-acceso">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Modificar Datos de Acceso</h5>
+      </div>
+
+      <div class="modal-body" [formGroup]="accesoForm">
+
+        <p class="datos-persona">{{ accesoPersona() }}</p>
+
+        <div class="fila-persona">
+          <label for="loginAcceso">Nombre del Usuario:</label>
+
+          <input
+            type="text"
+            id="loginAcceso"
+            formControlName="login"
+            maxlength="15"
+            autocomplete="off"
+            [readonly]="accesoModo() === 'modificar'">
+        </div>
+
+        <div class="fila-persona">
+          <label for="passAcceso">Password:</label>
+
+          <input
+            type="password"
+            id="passAcceso"
+            formControlName="passwd"
+            autocomplete="new-password">
+        </div>
+
+        @if (accesoForm.get('passwd')?.value && accesoForm.get('repetir')?.value && !passwordsCoinciden) {
+          <p class="error-text">Las contrase&ntilde;as no coinciden.</p>
+        }
+        <div class="fila-persona">
+          <label for="passRepetir">Repetir Password:</label>
+
+          <input
+            type="password"
+            id="passRepetir"
+            formControlName="repetir"
+            autocomplete="new-password">
+        </div>
+
+        @if (errorAcceso()) {
+          <p class="error">{{ errorAcceso() }}</p>
+        }
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="guardarAcceso()" [disabled]="!accesoValido">
+          {{ accesoModo() === 'asignar' ? 'Guardar' : 'Modificar' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-conectar"
+          data-bs-dismiss="modal"
+          (click)="limpiarAcceso()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+
+
+<div class="modal fade" id="modalConfirmar" tabindex="-1" aria-hidden="true">
+
+  <div class="modal-dialog modal-dialog-centered modal-login modal-confirmar">
+    <div class="modal-content">
+
+      <div class="modal-body">
+        <p class="pregunta">
+          ¿Desea guardar los datos del usuario?
+        </p>
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="aceptarConfirmacion()">
+          Aceptar
+        </button>
+
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+<div class="modal fade" id="modalVerPersona" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-login">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Ficha de persona</h5></div>
+      <div class="modal-body">
+        @if (personaVisualizar(); as persona) {
+          <img [src]="fotoFicha()" alt="Foto de la persona" class="foto-perfil">
+          <p><strong>Nombre completo:</strong> {{ persona.ap }} {{ persona.am }} {{ persona.nombre }}</p>
+          <p><strong>C&eacute;dula:</strong> {{ persona.cedula || 'Sin dato' }}</p>
+          <p><strong>G&eacute;nero:</strong> {{ persona.genero }}</p>
+          <p><strong>Tipo de personal:</strong> {{ persona.tipoper === 'A' ? 'Administrativo' : 'P&uacute;blico' }}</p>
+          <p><strong>Tel&eacute;fonos:</strong> {{ persona.telefonos.length ? persona.telefonos.join(', ') : 'Sin tel&eacute;fonos' }}</p>
+          <p><strong>Estado:</strong> {{ estadoFicha() }}</p>
+          <p><strong>Acceso:</strong> {{ accesoFicha() }}</p>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-conectar" (click)="imprimirFicha()">Imprimir</button>
+        <button type="button" class="btn-conectar" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

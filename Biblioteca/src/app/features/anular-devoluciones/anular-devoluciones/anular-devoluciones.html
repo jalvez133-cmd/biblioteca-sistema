@@ -1,0 +1,175 @@
+<fieldset class="gestion">
+
+  <legend>Anular Devoluciones:</legend>
+
+  <div class="barra-superior">
+    <div class="filtros filtros-prestamo">
+
+      <div class="campo">
+        <label for="fechaInicioAn">Fecha Inicio:</label>
+        <input type="date" id="fechaInicioAn" [(ngModel)]="fechaInicio" (change)="cargar()">
+      </div>
+
+      <div class="campo">
+        <label for="fechaFinAn">Fecha Fin:</label>
+        <input type="date" id="fechaFinAn" [(ngModel)]="fechaFin" (change)="cargar()">
+      </div>
+
+      <div class="campo">
+        <label for="estudianteAn">Estudiante:</label>
+        <input
+          type="text"
+          id="estudianteAn"
+          placeholder="Nombre o apellido"
+          [(ngModel)]="filtroEstudiante"
+          (keyup.enter)="cargar()">
+      </div>
+
+      <div class="estados">
+        <label>
+          <input type="radio" name="estadoAn" [value]="1" [ngModel]="estado" (ngModelChange)="estado = $event; cargar()">
+          Activos
+        </label>
+        <label>
+          <input type="radio" name="estadoAn" [value]="0" [ngModel]="estado" (ngModelChange)="estado = $event; cargar()">
+          Bajas
+        </label>
+        <label>
+          <input type="radio" name="estadoAn" [value]="-1" [ngModel]="estado" (ngModelChange)="estado = $event; cargar()">
+          Todos
+        </label>
+      </div>
+
+    </div>
+  </div>
+
+  
+  <div class="tabla-caja">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-sel">#</th>
+          <th>Cod.Dev.</th>
+          <th>Fecha</th>
+          <th>Estudiante</th>
+          <th>Cod.Pres.</th>
+          <th>Estado</th>
+          <th>B</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of devolucionesPagina; track d.codd) {
+          <tr [class.fila-elegida]="devolucionSeleccionada?.codd === d.codd">
+            <td class="sel">
+              <input
+                type="radio"
+                name="devolucionSeleccionada"
+                [checked]="devolucionSeleccionada?.codd === d.codd"
+                (change)="seleccionar(d)">
+            </td>
+            <td>{{ d.codd }}</td>
+            <td>{{ fechaCorta(d.fecha) }}</td>
+            <td class="nombre">{{ d.estudiante }}</td>
+            <td>{{ d.codp }}</td>
+
+            <td class="columna-estado">
+              @if (d.estado === 1) {
+                <img class="icono-estado activo" src="gestionUser/hand.svg" alt="Activa" title="Activa">
+              } @else {
+                <img class="icono-estado inactivo" src="gestionUser/hand-down.svg" alt="Anulada" title="Anulada">
+              }
+            </td>
+
+            <td class="acciones">
+              @if (d.estado === 1) {
+                <button type="button" class="btn-accion btn-eliminar" title="Anular devolución" (click)="pedirAnular(d)">
+                  <img src="gestionUser/trash.svg" alt="Anular">
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7">No hay devoluciones para mostrar.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="paginacion">
+    <button type="button" (click)="irPagina(paginaActual - 1)" [disabled]="paginaActual <= 1">&lt;&lt;</button>
+    @for (n of paginas; track n) {
+      <button type="button" (click)="irPagina(n)" [class.activa]="n === paginaActual">{{ n }}</button>
+    }
+    <button type="button" (click)="irPagina(paginaActual + 1)" [disabled]="paginaActual >= paginas.length">&gt;&gt;</button>
+  </div>
+
+  
+  <h2 class="titulo-detalle">DETALLE DE DEVOLUCIONES:</h2>
+
+  <div class="tabla-caja tabla-detalle">
+    <table>
+      <thead>
+        <tr>
+          <th>Devuelto</th>
+          <th>Cod. Inv.</th>
+          <th>Título Ejemplar</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (e of detalle; track e.codinv) {
+          <tr>
+            <td class="sel">
+              <input type="checkbox" checked disabled title="Ejemplar devuelto">
+            </td>
+            <td>{{ e.codinv }}</td>
+            <td class="nombre">{{ e.titulo }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3">
+              {{ devolucionSeleccionada ? 'La devolución no tiene ejemplares.' : 'Seleccione una devolución.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+</fieldset>
+
+
+@if (mostrarConfirmar) {
+  <div class="fondo">
+    <div class="ventana ventana-confirmar">
+
+      <div class="modal-contenido">
+        <p class="pregunta">{{ mensajeConfirmar }}</p>
+      </div>
+
+      <div class="botones">
+        <button type="button" class="btn-conectar" (click)="aceptar()">Aceptar</button>
+        <button type="button" class="btn-conectar" (click)="cancelar()">Cancelar</button>
+      </div>
+
+    </div>
+  </div>
+}
+
+
+@if (aviso) {
+  <div class="fondo">
+    <div class="ventana ventana-confirmar">
+
+      <div class="modal-contenido">
+        <p class="pregunta">{{ aviso }}</p>
+      </div>
+
+      <div class="botones">
+        <button type="button" class="btn-conectar" (click)="cerrarAviso()">Aceptar</button>
+      </div>
+
+    </div>
+  </div>
+}

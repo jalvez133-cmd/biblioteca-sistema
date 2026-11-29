@@ -1,0 +1,270 @@
+
+<fieldset class="gestion">
+
+  <legend>Gestión Áreas:</legend>
+  <div class="barra-superior">
+
+    <div class="filtros">
+
+      <div class="campo">
+        <label for="filtroArea">Filtro:</label>
+        <input
+          type="text"
+          id="filtroArea"
+          [(ngModel)]="filtro"
+          (keyup.enter)="cargar()">
+      </div>
+
+      <div class="estados">
+        <label>
+          <input
+            type="radio"
+            name="estadoArea"
+            [value]="1"
+            [(ngModel)]="estado"
+            (change)="cargar()">
+          Activos
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="estadoArea"
+            [value]="0"
+            [(ngModel)]="estado"
+            (change)="cargar()">
+          Bajas
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="estadoArea"
+            [value]="-1"
+            [(ngModel)]="estado"
+            (change)="cargar()">
+          Todos
+        </label>
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-nuevo"
+      (click)="abrirNueva()">
+      <span class="mas">+</span>
+      Nueva Área
+    </button>
+
+  </div>
+
+  <div class="tabla-caja">
+
+
+<table>
+  <thead>
+    <tr>
+      <th>Nombre del Área</th>
+      <th>Estado</th>
+      <th>M</th>
+      <th>B</th>
+      <th>H</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    @for (area of areasPagina; track area.coda) {
+      <tr>
+        <td class="nombre">
+          {{ area.nombre }}
+        </td>
+
+        <td class="columna-estado">
+          @if (area.estado === 1) {
+            <img
+              class="icono-estado activo"
+              src="gestionUser/hand.svg"
+              alt="Activo"
+              title="Activo">
+          } @else {
+            <img
+              class="icono-estado inactivo"
+              src="gestionUser/hand-down.svg"
+              alt="Baja"
+              title="Baja">
+          }
+        </td>
+
+        <td class="acciones">
+          <button
+            type="button"
+            class="btn-accion btn-editar"
+            title="Modificar"
+            (click)="abrirEditar(area)">
+            <img
+              src="gestionUser/pencil.svg"
+              alt="Modificar">
+          </button>
+        </td>
+
+        <td class="acciones">
+          <button
+            type="button"
+            class="btn-accion btn-eliminar"
+            title="Dar de baja"
+            (click)="pedirBaja(area)">
+            <img
+              src="gestionUser/trash.svg"
+              alt="Dar de baja">
+          </button>
+        </td>
+
+        <td class="acciones">
+          <button
+            type="button"
+            class="btn-accion btn-habilitar"
+            title="Habilitar"
+            (click)="pedirHabilitar(area)">
+            <img
+              src="gestionUser/arrow.svg"
+              alt="Habilitar">
+          </button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="6">
+          No hay áreas para mostrar.
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+
+  </div>
+  <div class="paginacion">
+
+    <button
+      type="button"
+      (click)="irPagina(paginaActual - 1)"
+      [disabled]="paginaActual <= 1">
+      &lt;&lt;
+    </button>
+
+    @for (p of paginas; track p) {
+      <button
+        type="button"
+        (click)="irPagina(p)"
+        [class.activa]="p === paginaActual">
+        {{ p }}
+      </button>
+    }
+
+    <button
+      type="button"
+      (click)="irPagina(paginaActual + 1)"
+      [disabled]="paginaActual >= paginas.length">
+      &gt;&gt;
+    </button>
+
+  </div>
+
+</fieldset>
+
+@if (mostrarModal) {
+  <div class="fondo">
+    <div class="ventana">
+
+      <div class="modal-titulo">
+        <h3>{{ esNueva ? 'Adicionar Nueva Área' : 'Modificar Área' }}</h3>
+      </div>
+
+      <div class="modal-contenido">
+
+        <div class="fila-area">
+          <label for="nombreArea">Nombre del área:</label>
+          <input
+            type="text"
+            id="nombreArea"
+            maxlength="40"
+            [(ngModel)]="areaEditar.nombre"
+            placeholder="Ingrese el nombre del área">
+        </div>
+
+
+        <div class="fila-obs">
+          <label for="nombreObservacion">Observacion: </label>
+          <input
+            type="text"
+            maxlength="40"
+            [(ngModel)]="areaEditar.observacion"
+            placeholder="Ingrese observacion">
+        </div>
+        @if (mensajeError) {
+  <p class="error">{{ mensajeError }}</p>
+}
+
+      </div>
+
+      <div class="botones">
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="pedirGuardar()">
+          Guardar
+        </button>
+
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="cerrarModal()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+@if (mostrarConfirmar) {
+  <div class="fondo">
+    <div class="ventana ventana-confirmar">
+
+      <div class="modal-contenido">
+        <p class="pregunta">{{ mensajeConfirmar }}</p>
+      </div>
+
+      <div class="botones">
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="aceptar()">
+          Aceptar
+        </button>
+
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="cancelar()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+@if (aviso) {
+  <div class="fondo">
+    <div class="ventana ventana-confirmar">
+      <div class="modal-contenido">
+        <p class="pregunta">{{ aviso }}</p>
+      </div>
+      <div class="botones">
+        <button type="button" class="btn-conectar" (click)="cerrarAviso()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+}

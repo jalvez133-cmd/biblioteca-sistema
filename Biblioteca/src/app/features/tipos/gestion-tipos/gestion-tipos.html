@@ -1,0 +1,269 @@
+<fieldset class="gestion">
+
+  <legend>Gestión Tipos de Material:</legend>
+  <div class="barra-superior">
+
+    <div class="filtros">
+
+      <div class="campo">
+        <label for="filtroTipo">Filtro:</label>
+        <input
+          type="text"
+          id="filtroTipo"
+          [(ngModel)]="filtro"
+          (keyup.enter)="cargar()">
+      </div>
+
+      <div class="estados">
+        <label>
+          <input
+            type="radio"
+            name="estadoTipo"
+            [value]="1"
+            [(ngModel)]="estado"
+            (change)="cargar()">
+          Activos
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="estadoTipo"
+            [value]="0"
+            [(ngModel)]="estado"
+            (change)="cargar()">
+          Bajas
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="estadoTipo"
+            [value]="-1"
+            [(ngModel)]="estado"
+            (change)="cargar()">
+          Todos
+        </label>
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-nuevo"
+      (click)="abrirNuevo()">
+      <span class="mas">+</span>
+      Nuevo Tipo
+    </button>
+
+  </div>
+
+  <div class="tabla-caja">
+
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre del Tipo</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (tipo of tiposPagina; track tipo.codtipo) {
+          <tr>
+            <td class="nombre">
+              {{ tipo.nombre }}
+            </td>
+
+            <td class="columna-estado">
+              @if (tipo.estado === 1) {
+                <img
+                  class="icono-estado activo"
+                  src="gestionUser/hand.svg"
+                  alt="Activo"
+                  title="Activo">
+              } @else {
+                <img
+                  class="icono-estado inactivo"
+                  src="gestionUser/hand-down.svg"
+                  alt="Baja"
+                  title="Baja">
+              }
+            </td>
+
+            <td class="acciones">
+              <button
+                type="button"
+                class="btn-accion btn-editar"
+                title="Modificar"
+                (click)="abrirEditar(tipo)">
+                <img
+                  src="gestionUser/pencil.svg"
+                  alt="Modificar">
+              </button>
+            </td>
+
+            <td class="acciones">
+              @if (tipo.estado === 1) {
+                <button
+                  type="button"
+                  class="btn-accion btn-eliminar"
+                  title="Dar de baja"
+                  (click)="pedirBaja(tipo)">
+                  <img
+                    src="gestionUser/trash.svg"
+                    alt="Dar de baja">
+                </button>
+              }
+            </td>
+
+            <td class="acciones">
+              @if (tipo.estado === 0) {
+                <button
+                  type="button"
+                  class="btn-accion btn-habilitar"
+                  title="Habilitar"
+                  (click)="pedirHabilitar(tipo)">
+                  <img
+                    src="gestionUser/arrow.svg"
+                    alt="Habilitar">
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">
+              No hay tipos para mostrar.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+  </div>
+
+  <div class="paginacion">
+
+    <button
+      type="button"
+      (click)="irPagina(paginaActual - 1)"
+      [disabled]="paginaActual <= 1">
+      &lt;&lt;
+    </button>
+
+    @for (p of paginas; track p) {
+      <button
+        type="button"
+        (click)="irPagina(p)"
+        [class.activa]="p === paginaActual">
+        {{ p }}
+      </button>
+    }
+
+    <button
+      type="button"
+      (click)="irPagina(paginaActual + 1)"
+      [disabled]="paginaActual >= paginas.length">
+      &gt;&gt;
+    </button>
+
+  </div>
+
+</fieldset>
+
+@if (mostrarModal) {
+  <div class="fondo">
+    <div class="ventana">
+
+      <div class="modal-titulo">
+        <h3>{{ esNuevo ? 'Adicionar Tipos' : 'Modificar Datos del Tipo' }}</h3>
+      </div>
+
+      <div class="modal-contenido">
+
+        <div class="fila-area">
+          <label for="nombreTipo">Nombre del Tipo:</label>
+          <input
+            type="text"
+            id="nombreTipo"
+            maxlength="40"
+            [(ngModel)]="tipoEditar.nombre"
+            placeholder="Ingrese el nombre del tipo">
+          @if (mensajeError) { <p class="error">{{ mensajeError }}</p> }
+        </div>
+
+        <div class="fila-check">
+          <label>
+            <input
+              type="checkbox"
+              [(ngModel)]="conDocumento">
+            Con Documento
+          </label>
+        </div>
+
+      </div>
+
+      <div class="botones">
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="pedirGuardar()">
+          {{ esNuevo ? 'Guardar' : 'Modificar' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="cerrarModal()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+@if (mostrarConfirmar) {
+  <div class="fondo">
+    <div class="ventana ventana-confirmar">
+
+      <div class="modal-contenido">
+        <p class="pregunta">{{ mensajeConfirmar }}</p>
+      </div>
+
+      <div class="botones">
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="aceptar()">
+          Aceptar
+        </button>
+
+        <button
+          type="button"
+          class="btn-conectar"
+          (click)="cancelar()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+@if (aviso) {
+  <div class="fondo">
+    <div class="ventana ventana-confirmar">
+      <div class="modal-contenido">
+        <p class="pregunta">{{ aviso }}</p>
+      </div>
+      <div class="botones">
+        <button type="button" class="btn-conectar" (click)="cerrarAviso()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+}

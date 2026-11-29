@@ -1,0 +1,39 @@
+<ion-header>
+  <ion-toolbar class="barra-roja">
+    <ion-title>Ingreso al Sistema..</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="centro">
+    <img src="assets/logo1.png" alt="Logo">
+  </div>
+
+  <ion-item>
+    <ion-input label="Login" labelPlacement="floating" type="text" [(ngModel)]="usuario"></ion-input>
+  </ion-item>
+
+  <ion-item>
+    <ion-input label="Password" labelPlacement="floating" type="password" [(ngModel)]="clave"></ion-input>
+  </ion-item>
+
+  <div class="caja-boton">
+    <ion-button (click)="ejecutar()" expand="block">INGRESAR</ion-button>
+
+    @if (token()) {
+      <ion-item>
+        <ion-label>
+          <h1>{{ usuario }}</h1>
+          <p>{{ clave }}</p>
+        </ion-label>
+      </ion-item>
+      <ion-button (click)="irMovilidades()">MOVILIDADES</ion-button>
+    }
+  </div>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar class="barra-roja">
+    <ion-title size="small">Developed by WilfredO Toconas - Taller1 Business.</ion-title>
+  </ion-toolbar>
+</ion-footer>

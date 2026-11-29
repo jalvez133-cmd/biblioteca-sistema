@@ -1,0 +1,21 @@
+
+.aviso-global-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 45%);
+}
+
+.aviso-global {
+  width: min(28rem, 100%);
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 25%);
+}
+
+.aviso-global p { margin: 0 0 1.25rem; white-space: pre-line; }
+.aviso-global button { display: block; margin-left: auto; }

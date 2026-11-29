@@ -1,0 +1,159 @@
+
+.modal-login {
+  width: 35vw;
+  min-width: 260px;
+  max-width: none;
+  margin: 15vh auto 0 auto;      
+}
+
+.modal-login .modal-content {
+  background: #eee;
+  border: 1px solid #333;
+  border-radius: 3vh;
+}
+
+.modal-login .modal-header {
+  padding: 2vh 2vw;
+  border-bottom: 2px solid #666;
+}
+
+.modal-login .modal-title {
+  font-size: 2.5vh;
+}
+
+.modal-login .modal-body {
+  padding: 3vh 2vw;
+}
+
+.fila-login {
+  display: flex;
+  align-items: center;
+  margin-bottom: 2vh;
+}
+
+.fila-login label {
+  width: 35%;
+  padding-right: 5%;
+  text-align: right;
+  font-size: 2vh;
+}
+
+.fila-login input {
+  width: 60%;
+  padding: 1vh 1vw;
+  font-size: 2vh;
+  border: 1px solid #aaa;
+}
+
+.modal-login .modal-footer {
+  justify-content: space-around;
+  padding: 2vh 2vw;
+  border-top: none;
+}
+.modal-usuario {
+  width: 30vw;
+  min-width: 230px;
+  max-width: none;
+  margin: 8vh 2% 0 auto;     
+}
+
+.modal-usuario .modal-header,
+.modal-usuario .modal-footer {
+  padding: 1.5vh 2vw;
+}
+
+.modal-usuario .modal-title {
+  font-size: 2.5vh;
+}
+
+.modal-usuario .modal-body {
+  padding: 2vh 2vw;
+}
+
+.usuario-datos {
+  display: flex;
+  align-items: flex-start;
+  gap: 5%;
+}
+
+.foto-usuario {
+  position: relative;
+  width: 20vh;                
+  max-width: 45%;           
+  flex-shrink: 0;
+}
+
+.foto-usuario img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.btn-cambiar-foto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: none;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 1.8vh;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.nombre-usuario {
+  flex: 1;
+  margin: 0;
+  font-size: 2vh;
+  font-weight: bold;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.btn-conectar {
+  padding: 1vh 4vw;
+  font-size: 2vh;
+  font-weight: bold;
+  color: #fff;
+  border: 1px solid #1f5f99;
+  border-radius: 3px;
+  background: #1f6fa8;
+  cursor: pointer;
+}
+.fila-foto {
+  display: flex;
+  align-items: center;
+  gap: 3%;
+  margin: 2vh 0;
+}
+
+.fila-foto label {
+  font-size: 2vh;
+  white-space: nowrap;
+}
+
+.fila-foto input {
+  flex: 1;
+  min-width: 0;            
+  padding: 1vh 1vw;
+  font-size: 2vh;
+  border: 1px solid #aaa;
+}
+
+.btn-browse {
+  padding: 0.8vh 2vw;
+  font-size: 2vh;
+  font-weight: bold;
+  color: #111;
+  background: #ddd;
+  border: 0.4vh solid #444;
+  border-radius: 3vh;
+  cursor: pointer;
+}
+
+.btn-browse:hover {
+  background: #ccc;
+}
+.foto-preview { display: block; width: 7rem; height: 7rem; margin: 0 auto 1rem; border-radius: 50%; object-fit: cover; }
+

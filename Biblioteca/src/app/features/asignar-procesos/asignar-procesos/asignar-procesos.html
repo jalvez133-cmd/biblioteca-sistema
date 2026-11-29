@@ -1,0 +1,132 @@
+<fieldset class="gestion">
+
+  <legend>Asignación Procesos a Menú:</legend>
+
+  <div class="dos-listas">
+
+    
+    <div class="columna">
+      <h2 class="titulo-lista">Lista de Menús</h2>
+
+      <div class="filtros">
+        <div class="campo">
+          <label for="filtroMenu">Filtro:</label>
+          <input
+            type="text"
+            id="filtroMenu"
+            [(ngModel)]="filtroMenu"
+            (keyup.enter)="cargarMenus()">
+        </div>
+      </div>
+
+      <div class="tabla-caja">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-sel">#</th>
+              <th>Lista de Menús</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (menu of menusPagina; track menu.codm) {
+              <tr>
+                <td class="sel">
+                  <input
+                    type="radio"
+                    name="menuSeleccionado"
+                    [checked]="menuSeleccionado?.codm === menu.codm"
+                    (change)="seleccionarMenu(menu)">
+                </td>
+                <td class="nombre">{{ menu.nombre }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="2">No hay menús para mostrar.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginacion">
+        <button type="button" (click)="irPaginaMenu(paginaMenu - 1)" [disabled]="paginaMenu <= 1">&lt;&lt;</button>
+        @for (p of paginasMenu; track p) {
+          <button type="button" (click)="irPaginaMenu(p)" [class.activa]="p === paginaMenu">{{ p }}</button>
+        }
+        <button type="button" (click)="irPaginaMenu(paginaMenu + 1)" [disabled]="paginaMenu >= paginasMenu.length">&gt;&gt;</button>
+      </div>
+    </div>
+
+    
+    <div class="columna">
+      <h2 class="titulo-lista">Lista de Procesos</h2>
+
+      <div class="filtros">
+        <div class="campo">
+          <label for="filtroProceso">Filtro:</label>
+          <input
+            type="text"
+            id="filtroProceso"
+            [(ngModel)]="filtroProceso"
+            (keyup.enter)="cargarProcesos(true)">
+        </div>
+
+        <div class="estados">
+          <label>
+            <input type="radio" name="modoProceso" value="si" [(ngModel)]="modo" (change)="cargarProcesos(true)">
+            SI asignados
+          </label>
+          <label>
+            <input type="radio" name="modoProceso" value="todos" [(ngModel)]="modo" (change)="cargarProcesos(true)">
+            Todos
+          </label>
+          <label>
+            <input type="radio" name="modoProceso" value="no" [(ngModel)]="modo" (change)="cargarProcesos(true)">
+            NO asignados
+          </label>
+        </div>
+      </div>
+
+      <div class="tabla-caja">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-sel">#</th>
+              <th>Lista de Procesos</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (proceso of procesosPagina; track proceso.id) {
+              <tr>
+                <td class="sel">
+                  <input
+                    type="checkbox"
+                    [checked]="proceso.asignado"
+                    [disabled]="procesando.has(proceso.id)"
+                    (change)="alternar(proceso)">
+                </td>
+                <td class="nombre">{{ proceso.nombre }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="2">
+                  {{ menuSeleccionado ? 'No hay procesos para mostrar.' : 'Seleccione un menú.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginacion">
+        <button type="button" (click)="irPaginaProceso(paginaProceso - 1)" [disabled]="paginaProceso <= 1">&lt;&lt;</button>
+        @for (p of paginasProceso; track p) {
+          <button type="button" (click)="irPaginaProceso(p)" [class.activa]="p === paginaProceso">{{ p }}</button>
+        }
+        <button type="button" (click)="irPaginaProceso(paginaProceso + 1)" [disabled]="paginaProceso >= paginasProceso.length">&gt;&gt;</button>
+      </div>
+    </div>
+
+  </div>
+
+</fieldset>

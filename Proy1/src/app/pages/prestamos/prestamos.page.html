@@ -1,0 +1,68 @@
+<ion-header>
+  <ion-toolbar class="barra-roja">
+    <ion-title>Mis préstamos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="salir()">Salir</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  @if (nombre) {
+    <p class="saludo">{{ nombre }}</p>
+  }
+
+  @if (aviso()) {
+    <ion-text color="danger">
+      <p class="mensaje">{{ aviso() }}</p>
+    </ion-text>
+  }
+
+  @if (!cargando() && !aviso() && prestamos().length === 0) {
+    <p class="mensaje">No tiene préstamos registrados.</p>
+  }
+
+  @for (p of prestamos(); track p.codp) {
+    <ion-card (click)="abrirCerrar(p)">
+      <ion-card-header>
+        <ion-card-title>Préstamo Nº {{ p.codp }}</ion-card-title>
+        <ion-card-subtitle>{{ p.estudiante }}</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <p>Fecha: {{ fechaCorta(p.fecha) }}</p>
+        <p>Inicio: {{ fechaCorta(p.fini) }} — Fin: {{ fechaCorta(p.ffin) }}</p>
+        <p>Tipo: {{ tipoTexto(p.tipopres) }}</p>
+        <ion-badge [color]="p.estado === 1 ? 'success' : 'medium'">
+          {{ p.estado === 1 ? 'Activo' : 'Baja' }}
+        </ion-badge>
+
+        @if (abierto() === p.codp) {
+          <h3 class="titulo-libros">Libros del préstamo</h3>
+
+          @if (detalles()[p.codp]; as libros) {
+            <ion-list>
+              @for (l of libros; track l.codinv) {
+                <ion-item>
+                  <ion-label>
+                    <h2>{{ l.titulo }}</h2>
+                    <p>Cod. Inv.: {{ l.codinv }}</p>
+                  </ion-label>
+                  <ion-badge slot="end" [color]="l.estado === 1 ? 'warning' : 'success'">
+                    {{ l.estado === 1 ? 'Prestado' : 'Devuelto' }}
+                  </ion-badge>
+                </ion-item>
+              }
+            </ion-list>
+          } @else {
+            <p>Cargando...</p>
+          }
+        }
+      </ion-card-content>
+    </ion-card>
+  }
+</ion-content>

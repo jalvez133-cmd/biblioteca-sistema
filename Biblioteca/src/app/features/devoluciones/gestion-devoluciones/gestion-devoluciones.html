@@ -1,0 +1,185 @@
+<fieldset class="gestion">
+
+  <legend>Gestión Devoluciones:</legend>
+
+  <div class="barra-superior">
+    <div class="filtros filtros-prestamo">
+
+      <div class="campo">
+        <label for="fechaInicioDev">Fecha Inicio:</label>
+        <input type="date" id="fechaInicioDev" [(ngModel)]="fechaInicio" (change)="cargar()">
+      </div>
+
+      <div class="campo">
+        <label for="fechaFinDev">Fecha Fin:</label>
+        <input type="date" id="fechaFinDev" [(ngModel)]="fechaFin" (change)="cargar()">
+      </div>
+
+      <div class="campo">
+        <label for="estudianteDev">Estudiante:</label>
+        <input
+          type="text"
+          id="estudianteDev"
+          placeholder="Nombre o apellido"
+          [(ngModel)]="filtroEstudiante"
+          (keyup.enter)="cargar()">
+      </div>
+
+      <div class="campo">
+        <label for="inventarioDev">Nro. Inventario:</label>
+        <input
+          type="text"
+          id="inventarioDev"
+          [(ngModel)]="filtroInventario"
+          (keyup.enter)="cargar()">
+      </div>
+
+      <div class="estados">
+        <label>
+          <input type="radio" name="modoDev" value="prestados" [ngModel]="modo" (ngModelChange)="modo = $event; cargar()">
+          Prestados
+        </label>
+        <label>
+          <input type="radio" name="modoDev" value="devueltos" [ngModel]="modo" (ngModelChange)="modo = $event; cargar()">
+          Devueltos
+        </label>
+      </div>
+
+    </div>
+  </div>
+
+  
+  <div class="tabla-caja">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-sel">#</th>
+          <th>CodPres.</th>
+          <th>Fecha</th>
+          <th>Estudiante</th>
+          <th>F. Inicio</th>
+          <th>F. Fin</th>
+          <th>Tipo Pres.</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of prestamosPagina; track p.codp) {
+          <tr [class.fila-elegida]="prestamoSeleccionado?.codp === p.codp">
+            <td class="sel">
+              <input
+                type="radio"
+                name="prestamoSeleccionadoDev"
+                [checked]="prestamoSeleccionado?.codp === p.codp"
+                (change)="seleccionar(p)">
+            </td>
+            <td>{{ p.codp }}</td>
+            <td>{{ fechaCorta(p.fecha) }}</td>
+            <td class="nombre">{{ p.estudiante }}</td>
+            <td>{{ fechaCorta(p.fini) }}</td>
+            <td>{{ fechaCorta(p.ffin) }}</td>
+            <td>{{ tipoTexto(p.tipopres) }}</td>
+            <td class="columna-estado">
+              <img class="icono-estado activo" src="gestionUser/hand.svg" alt="Activo" title="Activo">
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8">No hay préstamos para mostrar.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="paginacion">
+    <button type="button" (click)="irPagina(paginaActual - 1)" [disabled]="paginaActual <= 1">&lt;&lt;</button>
+    @for (n of paginas; track n) {
+      <button type="button" (click)="irPagina(n)" [class.activa]="n === paginaActual">{{ n }}</button>
+    }
+    <button type="button" (click)="irPagina(paginaActual + 1)" [disabled]="paginaActual >= paginas.length">&gt;&gt;</button>
+  </div>
+
+  
+  <h2 class="titulo-detalle">DETALLE DE PRÉSTAMO:</h2>
+
+  <div class="tabla-caja tabla-detalle">
+    <table>
+      <thead>
+        <tr>
+          <th>Cod. Inv.</th>
+          <th>Título Ejemplar</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of detalle; track d.codinv) {
+          <tr>
+            <td>{{ d.codinv }}</td>
+            <td class="nombre">{{ d.titulo }}</td>
+            <td class="sel">
+              <input
+                type="checkbox"
+                [checked]="estaMarcado(d)"
+                [disabled]="d.estado === 0"
+                [title]="d.estado === 0 ? 'Ya devuelto' : 'Marcar como devuelto'"
+                (change)="alternar(d)">
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3">
+              {{ prestamoSeleccionado ? 'El préstamo no tiene ejemplares.' : 'Seleccione un préstamo.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="barra-guardar">
+    <button
+      type="button"
+      class="btn-conectar"
+      [disabled]="marcados.length === 0"
+      (click)="pedirGuardar()">
+      Guardar Devolución
+    </button>
+  </div>
+
+</fieldset>
+
+
+@if (mostrarConfirmar) {
+  <div class="fondo">
+    <div class="ventana ventana-confirmar">
+
+      <div class="modal-contenido">
+        <p class="pregunta">{{ mensajeConfirmar }}</p>
+      </div>
+
+      <div class="botones">
+        <button type="button" class="btn-conectar" (click)="aceptar()">Aceptar</button>
+        <button type="button" class="btn-conectar" (click)="cancelar()">Cancelar</button>
+      </div>
+
+    </div>
+  </div>
+}
+
+
+@if (aviso) {
+  <div class="fondo">
+    <div class="ventana ventana-confirmar">
+
+      <div class="modal-contenido">
+        <p class="pregunta">{{ aviso }}</p>
+      </div>
+
+      <div class="botones">
+        <button type="button" class="btn-conectar" (click)="cerrarAviso()">Aceptar</button>
+      </div>
+
+    </div>
+  </div>
+}

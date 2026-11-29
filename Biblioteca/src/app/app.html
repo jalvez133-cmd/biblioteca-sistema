@@ -1,0 +1,11 @@
+<router-outlet />
+
+
+@if (avisos.aviso(); as aviso) {
+  <div class="aviso-global-fondo" role="presentation">
+    <section class="aviso-global" role="alertdialog" aria-modal="true" [attr.aria-label]="aviso.tipo === 'error' ? 'Error' : 'Resultado'">
+      <p>{{ aviso.mensaje }}</p>
+      <button type="button" (click)="avisos.cerrar()">Aceptar</button>
+    </section>
+  </div>
+}

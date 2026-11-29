@@ -1,0 +1,134 @@
+
+<fieldset class="gestion">
+
+  <legend>Asignación Menús a Rol:</legend>
+
+  <div class="dos-listas">
+
+    
+    <div class="columna">
+      <h2 class="titulo-lista">Lista de Roles</h2>
+
+      <div class="filtros">
+        <div class="campo">
+          <label for="filtroRol">Filtro:</label>
+          <input
+            type="text"
+            id="filtroRol"
+            [(ngModel)]="filtroRol"
+            (keyup.enter)="cargarRoles()">
+        </div>
+      </div>
+
+      <div class="tabla-caja">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-sel">#</th>
+              <th>Lista de Roles</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (rol of rolesPagina; track rol.codr) {
+              <tr>
+                <td class="sel">
+                  <input
+                    type="radio"
+                    name="rolSeleccionado"
+                    [checked]="rolSeleccionado?.codr === rol.codr"
+                    (change)="seleccionarRol(rol)">
+                </td>
+                <td class="nombre">{{ rol.nombre }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="2">No hay roles para mostrar.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginacion">
+        <button type="button" (click)="irPaginaRol(paginaRol - 1)" [disabled]="paginaRol <= 1">&lt;&lt;</button>
+        @for (p of paginasRol; track p) {
+          <button type="button" (click)="irPaginaRol(p)" [class.activa]="p === paginaRol">{{ p }}</button>
+        }
+        <button type="button" (click)="irPaginaRol(paginaRol + 1)" [disabled]="paginaRol >= totalPaginasRol">&gt;&gt;</button>
+      </div>
+    </div>
+
+    
+    <div class="columna">
+      <h2 class="titulo-lista">Lista de Menús</h2>
+
+      <div class="filtros">
+        <div class="campo">
+          <label for="filtroMenu">Filtro:</label>
+          <input
+            type="text"
+            id="filtroMenu"
+            [(ngModel)]="filtroMenu"
+            (keyup.enter)="cargarMenus(true)">
+        </div>
+
+        <div class="estados">
+          <label>
+            <input type="radio" name="modoMenu" value="si" [(ngModel)]="modo" (change)="cargarMenus(true)">
+            SI asignados
+          </label>
+          <label>
+            <input type="radio" name="modoMenu" value="todos" [(ngModel)]="modo" (change)="cargarMenus(true)">
+            Todos
+          </label>
+          <label>
+            <input type="radio" name="modoMenu" value="no" [(ngModel)]="modo" (change)="cargarMenus(true)">
+            NO asignados
+          </label>
+        </div>
+      </div>
+
+      <div class="tabla-caja">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-sel">#</th>
+              <th>Lista de Menús</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (menu of menusPagina; track menu.id) {
+              <tr>
+                <td class="sel">
+                  <input
+                    type="checkbox"
+                    [checked]="menu.asignado"
+                    [disabled]="procesando.has(menu.id)"
+                    (change)="alternar(menu)">
+                </td>
+                <td class="nombre">{{ menu.nombre }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="2">
+                  {{ rolSeleccionado ? 'No hay menús para mostrar.' : 'Seleccione un rol.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginacion">
+        <button type="button" (click)="irPaginaMenu(paginaMenu - 1)" [disabled]="paginaMenu <= 1">&lt;&lt;</button>
+        @for (p of paginasMenu; track p) {
+          <button type="button" (click)="irPaginaMenu(p)" [class.activa]="p === paginaMenu">{{ p }}</button>
+        }
+        <button type="button" (click)="irPaginaMenu(paginaMenu + 1)" [disabled]="paginaMenu >= totalPaginasMenu">&gt;&gt;</button>
+      </div>
+    </div>
+
+  </div>
+
+</fieldset>
+

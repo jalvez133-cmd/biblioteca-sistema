@@ -1,0 +1,72 @@
+  <div class="window-container">
+
+    <aside class="menu-lateral">
+      <div class="logo">
+        <img src="gear.svg" alt="Logo">
+      </div>
+
+      <nav class="menu-opciones">
+
+        
+        <a class="item-directo" routerLink="/calendario" routerLinkActive="opcion-activa">
+          <img src="calendar-date.svg" alt="Logo">
+          Calendario</a>
+
+        
+        <p class="etiqueta-seccion">Data</p>
+
+        
+        @for (menu of authService.menus(); track menu.codm) {
+        <details class="grupo-opciones">
+          <summary class="grupo-cabecera">
+            <span class="icono-grupo">
+              <img class="icono-grupo-imagen" [src]="iconoMenu(menu.nombre)" alt="">
+            </span>
+            <span class="nombre-grupo">{{ menu.nombre }}</span>
+          </summary>
+
+          <ul class="opciones">
+            @for (p of procesosVisibles(menu); track p.codp) {
+            <li><a class="enlace-proceso" [routerLink]="'/' + p.enlace" routerLinkActive="opcion-activa"><img class="icono-proceso" [src]="iconoProceso(p.enlace)" alt=""><span>{{ nombreProceso(p.enlace, p.nombre) }}</span></a></li>
+            }
+          </ul>
+        </details>
+        }
+
+      </nav>
+
+      <div class="pie-sidebar"></div>
+    </aside>
+
+    <div class="zona-derecha">
+      <header class="header">
+    <div class="titulo">
+    {{ currentDate }}
+
+    @if (authService.isConnected()) {
+      
+    }
+  </div>
+        <div class="acciones">
+          @if (authService.isConnected()) {
+            <select #selRol [ngModel]="authService.rolActual()" (change)="authService.seleccionarRol(selRol.value)">
+              <option value="" disabled>Roles</option>
+              @for (rol of authService.roles(); track rol) {
+                <option [value]="rol">{{ rol }}</option>
+              }
+            </select>
+          }
+          <button class="btn-usuario" type="button" data-bs-toggle="modal" data-bs-target="#modalUsuario">
+            <img [src]="urlFotoUsuario()" alt="Usuario">
+          </button>
+        </div>
+      </header>
+
+      <main class="contenido">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+
+  </div>
+  <app-login></app-login>
+

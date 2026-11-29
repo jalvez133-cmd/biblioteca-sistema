@@ -1,0 +1,38 @@
+<div class="pagina-publica">
+  <fieldset class="bloque">
+    <legend>Vista del ejemplar</legend>
+    <div class="cabecera-visor">
+      <a routerLink="/" class="btn-volver">&larr; Volver a la búsqueda</a>
+      @if (ejemplar) {
+        <div class="datos-visor">
+          <strong>{{ ejemplar.titulo }}</strong>
+          <span>{{ ejemplar.autores || 'Sin autor' }} · {{ ejemplar.editorial || 'Sin editorial' }} · {{ fechaCorta(ejemplar.fecha) }} · {{ ejemplar.area || 'Sin área' }} · {{ ejemplar.tipo || 'Sin tipo' }}</span>
+        </div>
+      }
+    </div>
+
+    @if (error) {
+      <p class="error-form">{{ error }}</p>
+    } @else if (cargando) {
+      <p class="mensaje">Cargando ejemplar...</p>
+    } @else if (pdfUrl) {
+      <iframe class="visor-pdf" [src]="pdfUrl" title="Vista del ejemplar"></iframe>
+    } @else if (ejemplar) {
+      <section class="ficha" aria-label="Ficha bibliográfica">
+        <h2>Ficha bibliográfica</h2>
+        <dl>
+          <dt>Título</dt><dd>{{ ejemplar.titulo }}</dd>
+          <dt>Autores</dt><dd>{{ ejemplar.autores || 'Sin autor registrado' }}</dd>
+          <dt>ISBN</dt><dd>{{ ejemplar.isbn || 'No registrado' }}</dd>
+          <dt>Edición</dt><dd>{{ ejemplar.edicion ?? 'No registrada' }}</dd>
+          <dt>Fecha de publicación</dt><dd>{{ fechaCorta(ejemplar.fecha) }}</dd>
+          <dt>Editorial</dt><dd>{{ ejemplar.editorial || 'No registrada' }}</dd>
+          <dt>Área</dt><dd>{{ ejemplar.area || 'No registrada' }}</dd>
+          <dt>Tipo</dt><dd>{{ ejemplar.tipo || 'No registrado' }}</dd>
+          <dt>Resumen</dt><dd>{{ ejemplar.resumen || 'Sin resumen' }}</dd>
+          <dt>Ejemplares físicos disponibles</dt><dd>{{ ejemplar.disponibles }}</dd>
+        </dl>
+      </section>
+    }
+  </fieldset>
+</div>

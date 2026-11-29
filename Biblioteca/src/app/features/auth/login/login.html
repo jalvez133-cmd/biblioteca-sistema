@@ -1,0 +1,142 @@
+
+<div class="modal fade" id="modalUsuario" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-usuario">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Usuario</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="usuario-datos">
+
+          <div class="foto-usuario">
+            <img [src]="urlFotoUsuario()" alt="Foto del usuario">
+            @if (authService.isConnected()) {
+              <button type="button" class="btn-cambiar-foto" data-bs-toggle="modal"
+                data-bs-target="#modalCambiarFoto" (click)="limpiarFoto()">Cambiar foto</button>
+            }
+          </div>
+
+          <p class="nombre-usuario">{{ authService.isConnected() ? authService.nombreCompleto() : 'Invitado' }}</p>
+
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+
+        @if (authService.isConnected()) {
+
+          <button
+            type="button"
+            class="btn-conectar"
+            data-bs-dismiss="modal"
+            (click)="desconectar()">
+            Desconectar
+          </button>
+
+        } @else {
+
+          
+
+          <button
+            type="button"
+            class="btn-conectar"
+            data-bs-toggle="modal"
+            data-bs-target="#modalConectar">
+            Conectar
+          </button>
+
+        }
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalConectar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-login">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Conexión al sistema..</h5>
+      </div>
+
+      <div class="modal-body">
+        <div class="fila-login">
+          <label for="loginUsuario">Usuario:</label>
+          <input type="text" id="loginUsuario" [(ngModel)]="username" maxlength="15" autocomplete="off">
+        </div>
+
+        <div class="fila-login">
+          <label for="loginPassword">Password:</label>
+          <input type="password" id="loginPassword" [(ngModel)]="password">
+        </div>
+
+        @if (errorMessage) {
+          <div class="error-text">{{ errorMessage }}</div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-conectar" (click)="onAccept(btnCerrar)" [disabled]="isSubmitting">{{ isSubmitting ? 'Conectando&hellip;' : 'Aceptar' }}</button>
+        <button type="button" #btnCerrar class="btn-conectar" data-bs-dismiss="modal">Cancelar</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalCambiarFoto" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-login">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Modificar Foto..</h5>
+      </div>
+
+      <div class="modal-body">
+        <div class="fila-foto">
+          <label for="nuevaFoto">Nueva Foto:</label>
+          <input type="text" id="nuevaFoto" [value]="nombreFoto()" readonly>
+
+          <input type="file" #selector accept=".jpg,.jpeg,.png,.webp" hidden
+                 (change)="elegirFoto($any($event.target).files, $any($event.target))">
+          <button type="button" class="btn-browse" (click)="selector.click()">Browse</button>
+        </div>
+
+        @if (fotoPreview()) {
+          <img class="foto-preview" [src]="fotoPreview()" alt="Vista previa de la foto">
+        }
+        @if (errorFoto()) {
+          <div class="error-text">{{ errorFoto() }}</div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-conectar" data-bs-toggle="modal" data-bs-target="#modalConfirmarFoto" [disabled]="!archivoFoto || fotoSubiendo">Modificar</button>
+        <button type="button" #btnCerrarFoto class="btn-conectar" data-bs-dismiss="modal"
+                (click)="limpiarFoto()">Cancelar</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalConfirmarFoto" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-login">
+    <div class="modal-content">
+      <div class="modal-body">
+        <p class="pregunta">&iquest;Desea modificar la foto del perfil?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-conectar" data-bs-dismiss="modal" (click)="guardarFoto(btnCerrarFoto)" [disabled]="fotoSubiendo">Aceptar</button>
+        <button type="button" class="btn-conectar" data-bs-dismiss="modal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+

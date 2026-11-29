@@ -1,0 +1,302 @@
+<fieldset class="gestion">
+
+    <legend>Gestión Ejemplares:</legend>
+
+    
+    <div class="barra-superior">
+        <div class="filtros filtros-texto">
+
+            <div class="campo">
+                <label for="filtroEj">Filtro:</label>
+                <input type="text" id="filtroEj" placeholder="Título o autor" [(ngModel)]="filtro"
+                    (keyup.enter)="cargarTextos()">
+            </div>
+
+            <div class="campo">
+                <label for="selEditorialEj">Editorial:</label>
+                <select id="selEditorialEj" [ngModel]="codeSel" (ngModelChange)="codeSel = $event; cargarTextos()">
+                    <option [ngValue]="null">Editoriales..</option>
+                    @for (e of listaEditoriales; track e.code) {
+                    <option [ngValue]="e.code">{{ e.nombre }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="selAreaEj">Áreas:</label>
+                <select id="selAreaEj" [ngModel]="codaSel" (ngModelChange)="codaSel = $event; cargarTextos()">
+                    <option [ngValue]="null">Áreas ..</option>
+                    @for (a of listaAreas; track a.coda) {
+                    <option [ngValue]="a.coda">{{ a.nombre }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="selTipoEj">Tipos:</label>
+                <select id="selTipoEj" [ngModel]="codtipoSel" (ngModelChange)="codtipoSel = $event; cargarTextos()">
+                    <option [ngValue]="null">Tipos ..</option>
+                    @for (t of listaTipos; track t.codtipo) {
+                    <option [ngValue]="t.codtipo">{{ t.nombre }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="estados">
+                <label>
+                    <input type="radio" name="modoTextoEj" value="activos" [ngModel]="modoTexto"
+                        (ngModelChange)="modoTexto = $event; cargarTextos()">
+                    Activos
+                </label>
+                <label>
+                    <input type="radio" name="modoTextoEj" value="inactivos" [ngModel]="modoTexto"
+                        (ngModelChange)="modoTexto = $event; cargarTextos()">
+                    Bajas
+                </label>
+                <label>
+                    <input type="radio" name="modoTextoEj" value="todos" [ngModel]="modoTexto"
+                        (ngModelChange)="modoTexto = $event; cargarTextos()">
+                    Todos
+                </label>
+            </div>
+
+        </div>
+    </div>
+
+    
+    <div class="tabla-caja">
+        <table>
+            <thead>
+                <tr>
+                    <th class="col-sel">#</th>
+                    <th>Título</th>
+                    <th>Área</th>
+                    <th>Editorial</th>
+                    <th>Tipos</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (t of textosPagina; track t.codt) {
+                <tr [class.fila-elegida]="textoSeleccionado?.codt === t.codt">
+                    <td class="sel">
+                        <input type="radio" name="textoSeleccionado" [checked]="textoSeleccionado?.codt === t.codt"
+                            (change)="seleccionarTexto(t)">
+                    </td>
+                    <td class="nombre">{{ t.titulo }}</td>
+                    <td>{{ t.area }}</td>
+                    <td>{{ t.editorial }}</td>
+                    <td>{{ t.tipos }}</td>
+                    <td class="columna-estado">
+                        @if (t.estado === 1) {
+                        <img class="icono-estado activo" src="gestionUser/hand.svg" alt="Activo" title="Activo">
+                        } @else {
+                        <img class="icono-estado inactivo" src="gestionUser/hand-down.svg" alt="Baja" title="Baja">
+                        }
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td colspan="6">No hay textos para mostrar.</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="paginacion">
+        <button type="button" (click)="irPaginaTexto(paginaTexto - 1)" [disabled]="paginaTexto <= 1">&lt;&lt;</button>
+        @for (p of paginasTexto; track p) {
+        <button type="button" (click)="irPaginaTexto(p)" [class.activa]="p === paginaTexto">{{ p }}</button>
+        }
+        <button type="button" (click)="irPaginaTexto(paginaTexto + 1)"
+            [disabled]="paginaTexto >= paginasTexto.length">&gt;&gt;</button>
+    </div>
+
+    
+    <h2 class="titulo-detalle">
+        .:: DETALLE DE EJEMPLARES ::.
+        @if (textoSeleccionado) {
+        <small>— {{ textoSeleccionado.titulo }}</small>
+        }
+    </h2>
+
+    <div class="barra-superior barra-detalle">
+        <div class="estados">
+            <label>
+                <input type="radio" name="estadoEjemplar" [value]="1" [ngModel]="estadoEjemplar"
+                    (ngModelChange)="estadoEjemplar = $event; cargarEjemplares(true)">
+                Activos
+            </label>
+            <label>
+                <input type="radio" name="estadoEjemplar" [value]="0" [ngModel]="estadoEjemplar"
+                    (ngModelChange)="estadoEjemplar = $event; cargarEjemplares(true)">
+                Bajas
+            </label>
+        </div>
+
+        <button type="button" class="btn-nuevo" (click)="abrirNuevo()" [disabled]="!textoSeleccionado || textoSeleccionado.estado !== 1">
+            <span class="mas">+</span>
+            Nuevo Ejemplar
+        </button>
+    </div>
+
+    <div class="tabla-caja tabla-detalle">
+        <table>
+            <thead>
+                <tr>
+                    <th>CodInv.</th>
+                    <th>Disponible</th>
+                    <th>Estado</th>
+                    <th>M</th>
+                    <th>B</th>
+                    <th>H</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (ej of ejemplaresPagina; track ej.codinv) {
+                <tr>
+                    <td class="nombre">{{ ej.codinv }}</td>
+
+                    <td>
+                        @if (ej.disponible === 1) {
+                        <span class="etiqueta-libre">Libre</span>
+                        } @else {
+                        <span class="etiqueta-prestado">Prestado</span>
+                        }
+                    </td>
+
+                    <td class="columna-estado">
+                        @if (ej.estado === 1) {
+                        <img class="icono-estado activo" src="gestionUser/hand.svg" alt="Activo" title="Activo">
+                        } @else {
+                        <img class="icono-estado inactivo" src="gestionUser/hand-down.svg" alt="Baja" title="Baja">
+                        }
+                    </td>
+
+                    <td class="acciones">
+                        @if (ej.estado === 1) {
+                        <button type="button" class="btn-accion btn-editar" title="Modificar" (click)="abrirEditar(ej)" [disabled]="ej.disponible !== 1 || !textoSeleccionado || textoSeleccionado.estado !== 1">
+                            <img src="gestionUser/pencil.svg" alt="Modificar">
+                        </button>
+                        }
+                    </td>
+
+                    <td class="acciones">
+                        @if (ej.estado === 1) {
+                        <button type="button" class="btn-accion btn-eliminar" title="Dar de baja"
+                            (click)="pedirBaja(ej)" [disabled]="ej.disponible !== 1 || !textoSeleccionado || textoSeleccionado.estado !== 1">
+                            <img src="gestionUser/trash.svg" alt="Dar de baja">
+                        </button>
+                        }
+                    </td>
+
+                    <td class="acciones">
+                        @if (ej.estado === 0) {
+                        <button type="button" class="btn-accion btn-habilitar" title="Habilitar"
+                            (click)="pedirHabilitar(ej)" [disabled]="!textoSeleccionado || textoSeleccionado.estado !== 1">
+                            <img src="gestionUser/arrow.svg" alt="Habilitar">
+                        </button>
+                        }
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td colspan="6">
+                        {{ textoSeleccionado ? 'No hay ejemplares para mostrar.' : 'Seleccione un texto.' }}
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="paginacion">
+        <button type="button" (click)="irPaginaEjemplar(paginaEjemplar - 1)"
+            [disabled]="paginaEjemplar <= 1">&lt;&lt;</button>
+        @for (p of paginasEjemplar; track p) {
+        <button type="button" (click)="irPaginaEjemplar(p)" [class.activa]="p === paginaEjemplar">{{ p }}</button>
+        }
+        <button type="button" (click)="irPaginaEjemplar(paginaEjemplar + 1)"
+            [disabled]="paginaEjemplar >= paginasEjemplar.length">&gt;&gt;</button>
+    </div>
+
+</fieldset>
+
+
+@if (mostrarModal) {
+<div class="fondo">
+    <div class="ventana">
+
+        <div class="modal-titulo">
+            <h3>{{ esNuevo ? 'Adicionar Nuevo Ejemplar' : 'Modificar Datos del Ejemplar' }}</h3>
+        </div>
+
+        <div class="modal-contenido">
+
+            @if (!esNuevo) {
+            <div class="fila-area">
+                <label for="invAnterior">Dato Anterior:</label>
+                <input type="text" id="invAnterior" [value]="invAnterior" disabled>
+            </div>
+            }
+
+            <div class="fila-area">
+                <label for="invNuevo">{{ esNuevo ? 'Nro. Inventario:' : 'Nro. Inventario Nuevo:' }}</label>
+                <input type="number" id="invNuevo" min="1" [(ngModel)]="invNuevo" (keyup.enter)="pedirGuardar()"
+                    placeholder="Ingrese el número de inventario">
+            </div>
+
+            @if (errorForm) {
+            <p class="error-form">{{ errorForm }}</p>
+            }
+
+        </div>
+
+        <div class="botones">
+            <button type="button" class="btn-conectar" (click)="pedirGuardar()">
+                {{ esNuevo ? 'Guardar' : 'Modificar' }}
+            </button>
+            <button type="button" class="btn-conectar" (click)="cerrarModal()">
+                Cancelar
+            </button>
+        </div>
+
+    </div>
+</div>
+}
+
+
+@if (mostrarConfirmar) {
+<div class="fondo">
+    <div class="ventana ventana-confirmar">
+
+        <div class="modal-contenido">
+            <p class="pregunta">{{ mensajeConfirmar }}</p>
+        </div>
+
+        <div class="botones">
+            <button type="button" class="btn-conectar" (click)="aceptar()">Aceptar</button>
+            <button type="button" class="btn-conectar" (click)="cancelar()">Cancelar</button>
+        </div>
+
+    </div>
+</div>
+}
+
+
+@if (aviso) {
+<div class="fondo">
+    <div class="ventana ventana-confirmar">
+
+        <div class="modal-contenido">
+            <p class="pregunta">{{ aviso }}</p>
+        </div>
+
+        <div class="botones">
+            <button type="button" class="btn-conectar" (click)="cerrarAviso()">Aceptar</button>
+        </div>
+
+    </div>
+</div>
+}

@@ -1,0 +1,187 @@
+
+<fieldset class="gestion">
+
+  <legend>Asignación Roles a Usuario:</legend>
+
+  <div class="dos-listas">
+
+    
+    <div class="columna">
+      <h2 class="titulo-lista">Lista de Usuarios</h2>
+
+      <div class="filtros">
+        <div class="campo">
+          <label for="filtroUsuario">Filtro:</label>
+          <input
+            type="text"
+            id="filtroUsuario"
+            [(ngModel)]="filtroUsuario"
+            (keyup.enter)="cargarUsuarios()">
+        </div>
+      </div>
+
+      <div class="tabla-caja">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-sel">#</th>
+              <th>Lista de Usuarios</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (usuario of usuariosPagina; track usuario.login) {
+              <tr>
+                <td class="sel">
+                  <input
+                    type="radio"
+                    name="usuarioSeleccionado"
+                    [checked]="usuarioSeleccionado?.login === usuario.login"
+                    (change)="seleccionarUsuario(usuario)">
+                </td>
+                <td class="nombre">{{ usuario.nombre }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="2">No hay usuarios para mostrar.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginacion">
+        <button
+          type="button"
+          (click)="irPaginaUsuario(paginaUsuario - 1)"
+          [disabled]="paginaUsuario <= 1">
+          &lt;&lt;
+        </button>
+
+        @for (p of paginasUsuario; track p) {
+          <button
+            type="button"
+            (click)="irPaginaUsuario(p)"
+            [class.activa]="p === paginaUsuario">
+            {{ p }}
+          </button>
+        }
+
+        <button
+          type="button"
+          (click)="irPaginaUsuario(paginaUsuario + 1)"
+          [disabled]="paginaUsuario >= totalPaginasUsuario">
+          &gt;&gt;
+        </button>
+      </div>
+    </div>
+
+    
+    <div class="columna">
+      <h2 class="titulo-lista">Lista de Roles</h2>
+
+      <div class="filtros">
+        <div class="campo">
+          <label for="filtroRol">Filtro:</label>
+          <input
+            type="text"
+            id="filtroRol"
+            [(ngModel)]="filtroRol"
+            (keyup.enter)="cargarRoles(true)">
+        </div>
+
+        <div class="estados">
+          <label>
+            <input
+              type="radio"
+              name="modoRol"
+              value="si"
+              [(ngModel)]="modo"
+              (change)="cargarRoles(true)">
+            SI asignados
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="modoRol"
+              value="todos"
+              [(ngModel)]="modo"
+              (change)="cargarRoles(true)">
+            Todos
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="modoRol"
+              value="no"
+              [(ngModel)]="modo"
+              (change)="cargarRoles(true)">
+            NO asignados
+          </label>
+        </div>
+      </div>
+
+      <div class="tabla-caja">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-sel">#</th>
+              <th>Lista de Roles</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (rol of rolesPagina; track rol.id) {
+              <tr>
+                <td class="sel">
+                  <input
+                    type="checkbox"
+                    [checked]="rol.asignado"
+                    [disabled]="procesando.has(rol.id)"
+                    (change)="alternar(rol)">
+                </td>
+                <td class="nombre">{{ rol.nombre }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="2">
+                  {{ usuarioSeleccionado ? 'No hay roles para mostrar.' : 'Seleccione un usuario.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginacion">
+        <button
+          type="button"
+          (click)="irPaginaRol(paginaRol - 1)"
+          [disabled]="paginaRol <= 1">
+          &lt;&lt;
+        </button>
+
+        @for (p of paginasRol; track p) {
+          <button
+            type="button"
+            (click)="irPaginaRol(p)"
+            [class.activa]="p === paginaRol">
+            {{ p }}
+          </button>
+        }
+
+        <button
+          type="button"
+          (click)="irPaginaRol(paginaRol + 1)"
+          [disabled]="paginaRol >= totalPaginasRol">
+          &gt;&gt;
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+</fieldset>
+

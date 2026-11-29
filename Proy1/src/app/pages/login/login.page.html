@@ -1,0 +1,35 @@
+<ion-header>
+  <ion-toolbar class="barra-roja">
+    <ion-title>Ingreso al Sistema..</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="centro">
+    <img src="assets/logo1.png" alt="Logo">
+  </div>
+
+  <ion-item>
+    <ion-input label="Login" labelPlacement="floating" type="text" [(ngModel)]="username"></ion-input>
+  </ion-item>
+
+  <ion-item>
+    <ion-input label="Password" labelPlacement="floating" type="password" [(ngModel)]="password"></ion-input>
+  </ion-item>
+
+  @if (errorMessage()) {
+    <ion-text color="danger">
+      <p class="error">{{ errorMessage() }}</p>
+    </ion-text>
+  }
+
+  <div class="caja-boton">
+    <ion-button (click)="ingresar()" expand="block" [disabled]="cargando()">INGRESAR</ion-button>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar class="barra-roja">
+    <ion-title size="small">Developed by Jose Manuel Alvez Lopez - Taller1 Business.</ion-title>
+  </ion-toolbar>
+</ion-footer>

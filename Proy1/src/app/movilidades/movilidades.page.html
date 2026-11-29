@@ -1,0 +1,21 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Lista de Movilidades</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-list>
+   @for (m of movilidades(); track $index) {
+  <ion-item>
+    <ion-label>
+      <h2>{{ m.placa }}</h2>
+      <p>Color:{{ m.color }} Modelo:{{ m.modelo }}</p>
+    </ion-label>
+  </ion-item>
+}
+  </ion-list>
+</ion-content>
